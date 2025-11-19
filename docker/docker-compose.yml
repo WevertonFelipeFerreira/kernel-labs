@@ -1,0 +1,43 @@
+version: "3.8"
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sk_sqlserver
+    environment:
+      SA_PASSWORD: "Your_strong_P@ssw0rd!"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      test: [
+        "CMD-SHELL",
+        "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'Your_strong_P@ssw0rd!' -Q \"SELECT 1\" || exit 1"
+      ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  # api:
+  #   build:
+  #     context: ..
+  #     dockerfile: SemanticKernelOllama.API/Dockerfile
+  #   image: semantickernelollama.api:local
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #   ports:
+  #     - "5000:5000"
+  #   environment:
+  #     - ConnectionStrings__DbConnection=Server=db,1433;Database=OrdersDb;User Id=sa;Password=Your_strong_P@ssw0rd!;TrustServerCertificate=True;
+  #     - ASPNETCORE_ENVIRONMENT=Development
+  #     - ASPNETCORE_URLS=http://+:5000
+  #     - APPLY_MIGRATIONS=true
+  #   restart: unless-stopped
+
+volumes:
+  mssql-data:
