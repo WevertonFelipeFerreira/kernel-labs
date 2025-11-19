@@ -1,27 +1,17 @@
+using Microsoft.EntityFrameworkCore;
 using OllamaSharp;
+using SemanticKernelOllama.API.Infra.Repository.Persistence.Context;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddScoped(sp =>
-{
-    var client = new OllamaApiClient("http://localhost:11434");
-    client.SelectedModel = "llama3.1:latest";
-    return client;
-});
+builder.Services.AddScoped(_ => new OllamaApiClient("http://localhost:11434", "llama3.1:latest"));
 
-builder.Services.AddCors(options =>
-{
-    options.AddDefaultPolicy(policy =>
-    {
-        policy.AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials()
-              .SetIsOriginAllowed(_ => true);
-    });
-});
+builder.Services.AddDbContext<SemanticKernelOllamaDbContext>(options =>
+                    options.UseSqlServer(builder.Configuration.GetConnectionString("DbConnection"))
+                );
 
 var app = builder.Build();
 
