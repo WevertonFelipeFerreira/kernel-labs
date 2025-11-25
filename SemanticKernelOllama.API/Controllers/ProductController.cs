@@ -2,7 +2,7 @@
 
 namespace SemanticKernelOllama.API.Controllers
 {
-    public class ProductController
+    public class ProductController : ControllerBase
     {
     }
 }
